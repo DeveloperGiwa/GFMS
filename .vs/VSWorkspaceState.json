@@ -1,7 +1,10 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\source",
+    "\\source\\resources\\views",
+    "\\source\\routes"
   ],
-  "SelectedNode": "\\Documentation",
+  "SelectedNode": "\\source\\routes\\web.php",
   "PreviewInSolutionExplorer": false
 }

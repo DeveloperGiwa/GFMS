@@ -7,14 +7,26 @@ use App\Models\Production;
 class DashboardController extends Controller
 {
     public function index()
-    {
-        $todayProduction = Production::whereDate('production_date', today())->sum('bags_produced');
+{
+    $today = now()->toDateString();
 
-        $totalProduction = Production::sum('bags_produced');
+    $todayProduction = \App\Models\Production::whereDate('production_date', $today)
+        ->sum('bags_produced');
 
-        return view('dashboard', [
-            'todayProduction' => $todayProduction,
-            'totalProduction' => $totalProduction,
-        ]);
-    }
+    $todaySales = \App\Models\Sale::whereDate('sales_date', $today)
+        ->sum('bags_sold');
+
+    $todayRevenue = \App\Models\Sale::whereDate('sales_date', $today)
+        ->sum('total_amount');
+
+    $stock = \App\Models\StockMovement::sum('in_qty')
+       - \App\Models\StockMovement::sum('out_qty');
+
+    return view('dashboard', [
+        'todayProduction' => $todayProduction,
+        'todaySales' => $todaySales,
+        'todayRevenue' => $todayRevenue,
+        'stock' => $stock,
+    ]);
+}
 }

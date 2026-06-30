@@ -62,7 +62,7 @@
         <a href="/">Dashboard</a>
         <a href="/production">Production</a>
         <a href="#">Inventory</a>
-        <a href="#">Sales</a>
+        <a href="/sales">Sales</a>
         <a href="#">Finance</a>
         <a href="#">Water Quality</a>
         <a href="#">Maintenance</a>

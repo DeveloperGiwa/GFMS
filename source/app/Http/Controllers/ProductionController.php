@@ -18,6 +18,12 @@ class ProductionController extends Controller
     // Save production
     public function store(Request $request)
     {
+        \App\Models\StockMovement::create([
+    'type' => 'production',
+    'reference' => 'PROD-' . time(),
+    'in_qty' => $request->bags_produced,
+    'out_qty' => 0,
+]);
         $request->validate([
             'production_date' => 'required|date',
             'bags_produced' => 'required|integer',

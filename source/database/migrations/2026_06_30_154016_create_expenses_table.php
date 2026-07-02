@@ -27,7 +27,7 @@ return new class extends Migration
         // IMPORTANT: optional link to production batch or bags
         $table->integer('bags_equivalent')->nullable();
         // Example: electricity cost for 1000 bags
-
+        $table->string('payment_method');
         $table->timestamps();
     });
 }

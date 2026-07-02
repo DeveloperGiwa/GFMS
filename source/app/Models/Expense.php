@@ -11,9 +11,15 @@ class Expense extends Model
 
     protected $fillable = [
         'expense_date',
-        'category',
+        'expense_category_id',
         'description',
         'amount',
-        'bags_equivalent',
+        'payment_method',
+        'production_equivalent',
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(\App\Models\ExpenseCategory::class, 'expense_category_id');
+    }
 }

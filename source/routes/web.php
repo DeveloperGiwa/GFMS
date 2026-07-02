@@ -1,14 +1,30 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ProductionController;
-use App\Http\Controllers\SaleController;
+use App\Models\Production;
+use App\Models\Sale;
+use App\Models\Expense;
+use App\Models\Stock;
 
+Route::get('/', function () {
 
-Route::get('/', [DashboardController::class, 'index']);
+    $productionToday = Production::whereDate('created_at', today())
+        ->sum('bags_produced');
 
-Route::get('/production', [ProductionController::class, 'index']);
-Route::post('/production', [ProductionController::class, 'store']);
+    $revenueToday = Sale::whereDate('sales_date', today())
+        ->sum('total_amount');
 
-Route::get('/sales', [SaleController::class, 'index']);
-Route::post('/sales', [SaleController::class, 'store']);
+    $expensesToday = Expense::whereDate('expense_date', today())
+        ->sum('amount');
+
+    $stock = Stock::first();
+
+    $profitToday = $revenueToday - $expensesToday;
+
+    return view('dashboard', [
+        'productionToday' => $productionToday,
+        'revenueToday' => $revenueToday,
+        'expensesToday' => $expensesToday,
+        'profitToday' => $profitToday,
+        'stock' => $stock?->quantity ?? 0,
+    ]);
+});

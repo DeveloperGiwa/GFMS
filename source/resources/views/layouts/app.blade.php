@@ -8,18 +8,20 @@
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #f1f5f9;
+            background:#f8fafc;
         }
 
         .sidebar {
-            width: 240px;
+            width: 250px;
             height: 100vh;
             background: #0f172a;
             color: white;
             position: fixed;
-            top: 0;
             left: 0;
-            padding: 20px;
+            top: 0;
+            overflow-y: auto;
+            padding: 25px;
+            box-sizing: border-box;
         }
 
         .sidebar h2 {
@@ -29,20 +31,26 @@
 
         .sidebar a {
             display: block;
-            color: white;
+            color: #e2e8f0;
             text-decoration: none;
-            padding: 10px;
-            margin: 5px 0;
-            border-radius: 6px;
+            padding: 10px 14px;
+            margin: 6px 0;
+            border-radius: 8px;
+            transition: 0.2s;
         }
 
         .sidebar a:hover {
-            background: #1e293b;
+            background: #2563eb;
+            color: white;
         }
-
+         .sidebar h4{
+            font-size:12px;
+            letter-spacing:1px;
+            margin-bottom:8px;
+        }
         .main {
-            margin-left: 260px;
-            padding: 20px;
+            margin-left: 270px;
+            padding: 25px;
         }
 
         .topbar {
@@ -57,23 +65,43 @@
 <body>
 
     <div class="sidebar">
-        <h2>GFMS</h2>
+       <h2>GFMS</h2>
 
-        <a href="/">Dashboard</a>
-        <a href="/production">Production</a>
-        <a href="#">Inventory</a>
-        <a href="/sales">Sales</a>
-        <a href="#">Finance</a>
-        <a href="#">Water Quality</a>
-        <a href="#">Maintenance</a>
-        <a href="#">Reports</a>
-        <a href="#">Settings</a>
+<p style="color:#94a3b8;font-size:12px;margin-top:-10px;">
+    Geewa Factory Management System
+</p>
+
+<hr style="border-color:#334155; margin:20px 0;">
+
+<h4 style="color:#94a3b8;">DASHBOARD</h4>
+
+<a href="/">🏠 Dashboard</a>
+
+<h4 style="color:#94a3b8; margin-top:25px;">OPERATIONS</h4>
+
+<a href="/production">🏭 Production</a>
+<a href="/sales">🛒 Sales</a>
+<a href="/stock">📦 Inventory</a>
+
+<h4 style="color:#94a3b8; margin-top:25px;">FINANCE</h4>
+
+<a href="/finance/expenses">💰 Expenses</a>
+<a href="#">📈 Profit & Loss</a>
+
+<h4 style="color:#94a3b8; margin-top:25px;">REPORTS</h4>
+
+<a href="#">📊 Reports</a>
+
+<h4 style="color:#94a3b8; margin-top:25px;">SETTINGS</h4>
+
+<a href="#">⚙ Products</a>
+<a href="#">🏷 Expense Categories</a>
     </div>
 
     <div class="main">
 
         <div class="topbar">
-            <h2>GFMS Factory Control System</h2>
+           <h2>GFMS Factory Control System</h2>
         </div>
 
         @yield('content')

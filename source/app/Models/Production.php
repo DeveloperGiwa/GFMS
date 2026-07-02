@@ -12,6 +12,8 @@ class Production extends Model
     protected $fillable = [
         'production_date',
         'bags_produced',
+        'product_id',
+        'quantity',
         'damaged_bags',
         'machine',
         'notes'

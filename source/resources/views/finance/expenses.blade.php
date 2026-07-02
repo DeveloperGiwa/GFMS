@@ -1,9 +1,6 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Finance - Expenses</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('content')
 
 <h2>Expenses</h2>
 
@@ -59,7 +56,7 @@
         <td>{{ $exp->expense_date }}</td>
         <td>
     @if($exp->category)
-        {{ $exp->category->name }}
+        {{ optional($exp->category)->name ?? 'Uncategorized' }}
     @else
         <span style="color:red;">Uncategorized</span>
     @endif
@@ -71,5 +68,4 @@
     @endforeach
 </table>
 
-</body>
-</html>
+@endsection

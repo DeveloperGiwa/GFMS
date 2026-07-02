@@ -85,7 +85,7 @@
 
 <h4 style="color:#94a3b8; margin-top:25px;">FINANCE</h4>
 
-<a href="/finance/expenses">💰 Expenses</a>
+<a href="/expenses">💰 Expenses</a>
 <a href="#">📈 Profit & Loss</a>
 
 <h4 style="color:#94a3b8; margin-top:25px;">REPORTS</h4>

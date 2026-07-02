@@ -4,6 +4,14 @@ use App\Models\Production;
 use App\Models\Sale;
 use App\Models\Expense;
 use App\Models\Stock;
+use App\Http\Controllers\ProductionController;
+use App\Http\Controllers\SaleController;
+use App\Http\Controllers\ExpenseController;
+
+Route::get('/production', [ProductionController::class, 'index']);
+Route::get('/sales', [SaleController::class, 'index']);
+Route::get('/expenses', [ExpenseController::class, 'index']);
+Route::post('/expenses', [ExpenseController::class, 'store']);
 
 Route::get('/', function () {
 

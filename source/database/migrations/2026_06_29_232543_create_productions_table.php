@@ -13,11 +13,24 @@ return new class extends Migration
 {
     Schema::create('productions', function (Blueprint $table) {
         $table->id();
+
         $table->date('production_date');
-        $table->integer('bags_produced');
+
+        // OLD SYSTEM (KEEP for now)
+        $table->integer('bags_produced')->default(0);
+
+        // NEW SYSTEM (ADD, but optional for now)
+        $table->foreignId('product_id')->nullable()
+            ->constrained()
+            ->onDelete('cascade');
+
+        $table->integer('quantity')->nullable();
+
         $table->integer('damaged_bags')->default(0);
+
         $table->string('machine')->nullable();
         $table->text('notes')->nullable();
+
         $table->timestamps();
     });
 }

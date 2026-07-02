@@ -22,7 +22,7 @@ return new class extends Migration
 
         $table->decimal('selling_price', 12, 2)->nullable();
 
-        $table->boolean('active')->default(true);
+        $table->boolean('is_active')->default(true);
 
         $table->timestamps();
     });

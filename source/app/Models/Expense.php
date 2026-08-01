@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\ExpenseCategory;
+use App\Models\Product;
 
 class Expense extends Model
 {
@@ -12,6 +14,7 @@ class Expense extends Model
     protected $fillable = [
         'expense_date',
         'expense_category_id',
+        'product_id',
         'description',
         'amount',
         'payment_method',
@@ -20,6 +23,15 @@ class Expense extends Model
 
     public function category()
     {
-        return $this->belongsTo(\App\Models\ExpenseCategory::class, 'expense_category_id');
-    }
+        return $this->belongsTo(
+        ExpenseCategory::class,
+        'expense_category_id',
+        'id'
+    );
+}
+
+public function product()
+{
+    return $this->belongsTo(Product::class);
+}
 }

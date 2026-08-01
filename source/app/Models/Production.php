@@ -10,12 +10,21 @@ class Production extends Model
     use HasFactory;
 
     protected $fillable = [
+
         'production_date',
-        'bags_produced',
+
         'product_id',
+
         'quantity',
-        'damaged_bags',
-        'machine',
-        'notes'
+
+        'bags_produced', // temporary
+
+        'notes',
+
     ];
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

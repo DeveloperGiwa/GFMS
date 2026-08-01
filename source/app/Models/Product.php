@@ -10,9 +10,21 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
+
         'name',
+
         'unit',
+
         'selling_price',
-        'active'
+
+        'default_price',
+
+        'active',
+
     ];
+
+    public function inventory()
+    {
+       return $this->hasOne(Inventory::class);
+    }
 }

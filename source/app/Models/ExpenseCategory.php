@@ -11,5 +11,12 @@ class ExpenseCategory extends Model
 
     protected $fillable = [
         'name',
+        'type',
+        'active',
     ];
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
 }

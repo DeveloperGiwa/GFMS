@@ -2,49 +2,263 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Product;
 use App\Models\Sale;
+use App\Models\Inventory;
+use App\Models\StockMovement;
+use App\Services\StockService;
+use Illuminate\Http\Request;
+
 
 class SaleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $sales = Sale::latest()->get();
-        return view('sales.index', compact('sales'));
+        $filter = $request->get('period','this_month');
+
+        $query = Sale::with('product');
+
+        switch($filter){
+
+            case 'today':
+                $query->whereDate('sales_date',today());
+            break;
+
+            case 'yesterday':
+                $query->whereDate('sales_date',today()->subDay());
+            break;
+
+            case 'this_week':
+                $query->whereBetween('sales_date',[
+                    now()->startOfWeek(),
+                    now()->endOfWeek()
+                ]);
+            break;
+
+            case 'last_week':
+                $query->whereBetween('sales_date',[
+                    now()->subWeek()->startOfWeek(),
+                    now()->subWeek()->endOfWeek()
+                ]);
+            break;
+
+            case 'last_month':
+                $query->whereMonth('sales_date',now()->subMonth()->month)
+                      ->whereYear('sales_date',now()->subMonth()->year);
+            break;
+
+            case 'this_year':
+                $query->whereYear('sales_date',now()->year);
+            break;
+
+            case 'custom':
+
+                if($request->filled('from') && $request->filled('to')){
+
+                    $query->whereBetween('sales_date',[
+                        $request->from,
+                        $request->to
+                    ]);
+
+                }
+
+            break;
+
+            default:
+
+                $query->whereMonth('sales_date',now()->month)
+                      ->whereYear('sales_date',now()->year);
+
+        }
+
+        $sales = $query
+            ->latest('sales_date')
+            ->get();
+
+        $products = Product::where('active', 1)
+            ->orderBy('name')
+            ->get();
+
+        $salesToday = Sale::whereDate('sales_date',today())->sum('bags_sold');
+
+        $revenueToday = Sale::whereDate('sales_date',today())->sum('total_amount');
+
+        $salesMonth = Sale::whereMonth('sales_date',now()->month)
+            ->whereYear('sales_date',now()->year)
+            ->sum('bags_sold');
+
+        $revenueMonth = Sale::whereMonth('sales_date',now()->month)
+            ->whereYear('sales_date',now()->year)
+            ->sum('total_amount');
+
+        $customersToday = Sale::whereDate('sales_date',today())
+            ->whereNotNull('customer_name')
+            ->distinct('customer_name')
+            ->count();
+
+        $averagePrice = Sale::whereMonth('sales_date',now()->month)
+            ->whereYear('sales_date',now()->year)
+            ->avg('price_per_bag') ?? 0;
+
+        /*
+        |--------------------------------------------------------------------------
+        | PRODUCT SUMMARY
+        |--------------------------------------------------------------------------
+        */
+
+        $productSummary = $sales
+            ->groupBy('product_id')
+            ->map(function($rows){
+
+                return [
+
+                    'product'=>$rows->first()->product->name,
+
+                    'bags'=>$rows->sum('bags_sold'),
+
+                    'revenue'=>$rows->sum('total_amount')
+
+                ];
+
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | CUSTOMER SUMMARY
+        |--------------------------------------------------------------------------
+        */
+
+        $customerSummary = $sales
+            ->groupBy('customer_name')
+            ->map(function($rows){
+
+                return [
+
+                    'bags'=>$rows->sum('bags_sold'),
+
+                    'revenue'=>$rows->sum('total_amount')
+
+                ];
+
+            });
+
+        return view('sales.index',compact(
+
+            'sales',
+            'products',
+
+            'salesToday',
+            'revenueToday',
+
+            'salesMonth',
+            'revenueMonth',
+
+            'customersToday',
+
+            'averagePrice',
+
+            'filter',
+
+            'productSummary',
+
+            'customerSummary'
+
+        ));
     }
 
     public function store(Request $request)
-    {
-        \App\Models\StockMovement::create([
-    'type' => 'sale',
-    'reference' => 'SALE-' . time(),
-    'in_qty' => 0,
-    'out_qty' => $request->bags_sold,
-]);
-        $request->validate([
-            'sales_date' => 'required|date',
-            'bags_sold' => 'required|integer',
-            'price_per_bag' => 'required|numeric',
-        ]);
+{
+    $request->validate([
 
-        $total = $request->bags_sold * $request->price_per_bag;
+        'sales_date' => 'required|date',
 
-        Sale::create([
-            'sales_date' => $request->sales_date,
-            'bags_sold' => $request->bags_sold,
-            'price_per_bag' => $request->price_per_bag,
-            'total_amount' => $total,
-        ]);
+        'product_id' => 'required|exists:products,id',
 
-        $stock = \App\Models\Stock::first();
+        'bags_sold' => 'required|numeric|min:1',
 
-if ($stock->quantity < $request->bags_sold) {
-    return redirect()->back()->with('error', 'Not enough stock available');
-}
+        'price_per_bag' => 'required|numeric|min:0',
 
-$stock->quantity -= $request->bags_sold;
-$stock->save();
+        'customer_name' => 'nullable|string|max:255',
 
-        return redirect()->back()->with('success', 'Sale recorded');
+        'payment_method' => 'nullable|string|max:100',
+
+        'invoice_no' => 'nullable|string|max:100',
+
+        'notes' => 'nullable|string',
+
+    ]);
+
+    $inventory = Inventory::where(
+        'product_id',
+        $request->product_id
+    )->first();
+
+    if (!$inventory) {
+
+        return back()->with(
+            'error',
+            'Inventory record not found for this product.'
+        );
+
     }
+
+    if ($inventory->current_stock < $request->bags_sold) {
+
+        return back()->with(
+            'error',
+            'Insufficient stock. Available stock: ' .
+            number_format($inventory->current_stock, 2)
+        );
+
+    }
+
+    $sale = Sale::create([
+
+        'sales_date' => $request->sales_date,
+
+        'product_id' => $request->product_id,
+
+        'bags_sold' => $request->bags_sold,
+
+        'price_per_bag' => $request->price_per_bag,
+
+        'total_amount' =>
+            $request->bags_sold * $request->price_per_bag,
+
+        'customer_name' => $request->customer_name,
+
+        'payment_method' => $request->payment_method,
+
+        'invoice_no' => $request->invoice_no,
+
+        'notes' => $request->notes,
+
+    ]);
+
+    $inventory->decrement(
+        'current_stock',
+        $request->bags_sold
+    );
+
+    StockMovement::create([
+
+        'type' => 'sale',
+
+        'reference' => 'SALE-'.$sale->id,
+
+        'sale_id' => $sale->id,
+
+        'product_id' => $sale->product_id,
+
+        'in_qty' => 0,
+
+        'out_qty' => $sale->bags_sold,
+
+    ]);
+
+    return back()->with(
+        'success',
+        'Sale recorded successfully.'
+    );
+}
 }

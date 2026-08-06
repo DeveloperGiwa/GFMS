@@ -254,7 +254,7 @@ Products
 
 <strong>
 
-₦{{ number_format($product->selling_price,2) }}
+{{ formatMoney($product->selling_price,2) }}
 
 </strong>
 
@@ -262,7 +262,7 @@ Products
 
 <td>
 
-@if($product->active)
+@if($product->is_active)
 
 <span class="badge">
 
@@ -308,12 +308,12 @@ style="display:inline;">
 <button
 type="submit"
 style="
-background:{{ $product->active ? '#ef4444' : '#22c55e' }};
+background:{{ $product->is_active ? '#ef4444' : '#22c55e' }};
 padding:8px 12px;
 font-size:13px;
 ">
 
-{{ $product->active ? 'Deactivate' : 'Activate' }}
+{{ $product->is_active ? 'Deactivate' : 'Activate' }}
 
 </button>
 

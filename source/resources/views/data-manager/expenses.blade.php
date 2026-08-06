@@ -86,7 +86,7 @@ tr:nth-child(even){
     <div class="summary-card">
         <h4>Total Expenses</h4>
         <div class="value">
-            ₦{{ number_format($records->sum('amount'),2) }}
+            {{ formatMoney($records->sum('amount'),2) }}
         </div>
     </div>
 
@@ -125,7 +125,7 @@ tr:nth-child(even){
 <td>{{ $record->category->name ?? '-' }}</td>
 
 <td>
-₦{{ number_format($record->amount,2) }}
+{{ formatMoney($record->amount,2) }}
 </td>
 
 <td>{{ $record->description }}</td>

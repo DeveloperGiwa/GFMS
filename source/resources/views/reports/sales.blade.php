@@ -170,7 +170,7 @@ Analyse sales performance, revenue and customer purchases.
 
 <div class="card-value">
 
-₦{{ number_format($todayRevenue) }}
+{{ formatMoney($todayRevenue) }}
 
 </div>
 
@@ -198,7 +198,7 @@ Analyse sales performance, revenue and customer purchases.
 
 <div class="card-value">
 
-₦{{ number_format($monthRevenue) }}
+{{ formatMoney($monthRevenue) }}
 
 </div>
 
@@ -226,7 +226,7 @@ Analyse sales performance, revenue and customer purchases.
 
 <div class="card-value">
 
-₦{{ number_format($averagePrice,2) }}
+{{ formatMoney($averagePrice,2) }}
 
 </div>
 
@@ -402,7 +402,7 @@ Confirm
 
 <td class="text-right">
 
-₦{{ number_format($sale->price_per_bag,2) }}
+{{ formatMoney($sale->price_per_bag,2) }}
 
 </td>
 
@@ -410,7 +410,7 @@ Confirm
 
 <strong>
 
-₦{{ number_format($sale->total_amount,2) }}
+{{ formatMoney($sale->total_amount,2) }}
 
 </strong>
 
@@ -498,7 +498,7 @@ No sales found.
 
 <strong style="color:#16a34a;">
 
-₦{{ number_format($item->revenue,2) }}
+{{ formatMoney($item->revenue,2) }}
 
 </strong>
 
@@ -598,7 +598,7 @@ $customers = $sales
 
 <strong style="color:#2563eb;">
 
-₦{{ number_format($item['amount'],2) }}
+{{ formatMoney($item['amount'],2) }}
 
 </strong>
 
@@ -668,7 +668,7 @@ No customer data available.
 
 <div class="card-value">
 
-₦{{ number_format($sales->sum('total_amount'),2) }}
+{{ formatMoney($sales->sum('total_amount'),2) }}
 
 </div>
 
@@ -680,7 +680,7 @@ No customer data available.
 
 <div class="card-value">
 
-₦{{ number_format($sales->avg('total_amount') ?? 0,2) }}
+{{ formatMoney($sales->avg('total_amount') ?? 0,2) }}
 
 </div>
 

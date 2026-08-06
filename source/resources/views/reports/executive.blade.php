@@ -193,7 +193,7 @@ tr:nth-child(even){
 
             <strong>
 
-                ₦{{ number_format($revenueToday) }}
+                {{ formatMoney($revenueToday) }}
 
             </strong>
 
@@ -205,7 +205,7 @@ tr:nth-child(even){
 
             <strong>
 
-                ₦{{ number_format($netProfitToday) }}
+                {{ formatMoney($netProfitToday) }}
 
             </strong>
 
@@ -297,7 +297,7 @@ tr:nth-child(even){
 
         <div class="card-value">
 
-            ₦{{ number_format($revenueToday) }}
+            {{ formatMoney($revenueToday) }}
 
         </div>
 
@@ -321,7 +321,7 @@ tr:nth-child(even){
 
         <div class="card-value">
 
-            ₦{{ number_format($expenseToday) }}
+            {{ formatMoney($expenseToday) }}
 
         </div>
 
@@ -345,7 +345,7 @@ tr:nth-child(even){
 
         <div class="card-value">
 
-            ₦{{ number_format($netProfitToday) }}
+            {{ formatMoney($netProfitToday) }}
 
         </div>
 
@@ -423,7 +423,7 @@ tr:nth-child(even){
 
             <div class="card-value">
 
-                ₦{{ number_format($revenueMonth) }}
+                {{ formatMoney($revenueMonth) }}
 
             </div>
 
@@ -445,7 +445,7 @@ tr:nth-child(even){
 
             <div class="card-value">
 
-                ₦{{ number_format($expenseMonth) }}
+                {{ formatMoney($expenseMonth) }}
 
             </div>
 
@@ -467,7 +467,7 @@ tr:nth-child(even){
 
             <div class="card-value">
 
-                ₦{{ number_format($netProfitMonth) }}
+                {{ formatMoney($netProfitMonth) }}
 
             </div>
 
@@ -595,7 +595,7 @@ tr:nth-child(even){
 
                     <td style="text-align:right;font-weight:bold;color:#16a34a;">
 
-                        ₦{{ number_format($item->revenue) }}
+                        {{ formatMoney($item->revenue) }}
 
                     </td>
 

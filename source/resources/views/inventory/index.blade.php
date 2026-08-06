@@ -144,11 +144,11 @@ Inventory Summary
 
 <td>{{ $item->product->unit }}</td>
 
-<td>₦{{ number_format($item->product->selling_price,2) }}</td>
+<td>{{ formatMoney($item->product->selling_price,2) }}</td>
 
 <td>
 
-₦{{ number_format($item->current_stock * $item->product->selling_price,2) }}
+{{ formatMoney($item->current_stock * $item->product->selling_price,2) }}
 
 </td>
 

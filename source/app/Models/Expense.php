@@ -22,11 +22,10 @@ class Expense extends Model
     ];
 
     public function category()
-    {
-        return $this->belongsTo(
+{
+    return $this->belongsTo(
         ExpenseCategory::class,
-        'expense_category_id',
-        'id'
+        'expense_category_id'
     );
 }
 

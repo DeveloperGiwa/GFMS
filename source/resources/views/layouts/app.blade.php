@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GFMS - Geewa Factory Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
 
@@ -261,14 +262,148 @@
 
 }
 
-@media(max-width:900px){
+.gfms-card{
 
-    .filter-grid{
+    background:#fff;
 
-        grid-template-columns:1fr;
+    border-radius:20px;
 
-    }
+    padding:22px;
 
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:space-between;
+
+    height:100%;
+
+}
+
+.gfms-card-header{
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+
+}
+
+.gfms-card-header h4{
+
+    margin:0;
+    font-size:17px;
+    font-weight:700;
+
+}
+
+.gfms-row{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:8px;
+
+}
+
+.gfms-product{
+
+    font-size:17px;
+    font-weight:700;
+    line-height:1.3;
+
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    white-space: nowrap;
+
+}
+
+.gfms-sub{
+
+    color:#64748b;
+    font-size:13px;
+    margin-top:3px;
+    line-height:1.35;
+
+}
+
+.gfms-value{
+
+    min-width:95px;
+    text-align:right;
+
+    color:#2563eb;
+    font-size:18px;
+    font-weight:700;
+    line-height:1.2;
+
+}
+
+.gfms-value small{
+
+    display:block;
+    font-size:12px;
+    font-weight:500;
+    color:#64748b;
+    margin-top:2px;
+
+}
+
+.gfms-progress{
+
+    height:8px;
+    background:#e2e8f0;
+    border-radius:999px;
+    overflow:hidden;
+    margin:10px 0 16px;
+
+}
+
+.gfms-progress-fill{
+
+    height:100%;
+    background:#2563eb;
+
+}
+
+.gfms-divider{
+
+    border:none;
+    border-top:1px solid #e5e7eb;
+    margin:16px 0;
+
+}
+
+.gfms-footer{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+
+}
+
+.gfms-badge{
+
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    color:#fff;
+
+}
+
+.gfms-badge.good{ background:#16a34a; }
+.gfms-badge.normal{ background:#f59e0b; }
+.gfms-badge.bad{ background:#dc2626; }
+
+.gfms-money{
+    cursor: help;
 }
 
     </style>
@@ -447,6 +582,7 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

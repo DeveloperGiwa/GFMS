@@ -107,17 +107,19 @@ class ProfitReportController extends Controller
 
         $revenue = $salesQuery->sum('total_amount');
 
-        $productionCost = $expenseQuery->clone()
+        $productionCost = (clone $expenseQuery)
             ->whereHas('category', function ($q) {
-                $q->where('name', 'Production');
+                $q->where('type', 'production');
             })
             ->sum('amount');
 
-        $operatingExpenses = $expenseQuery->clone()
-            ->whereDoesntHave('category', function ($q) {
-                $q->where('name', 'Production');
+        $operatingExpenses = (clone $expenseQuery)
+            ->whereHas('category', function ($q) {
+                $q->where('type', 'monthly');
             })
             ->sum('amount');
+
+        $totalExpenses = $productionCost + $operatingExpenses;
 
         $grossProfit = $revenue - $productionCost;
 
@@ -153,6 +155,8 @@ class ProfitReportController extends Controller
 
             'operatingExpenses',
 
+            'totalExpenses',
+
             'grossProfit',
 
             'netProfit',
@@ -163,7 +167,11 @@ class ProfitReportController extends Controller
 
             'grossProfitMargin',
 
-            'netProfitMargin'
+            'netProfitMargin',
+
+            'bagsProduced',
+
+            'bagsSold'
 
         ));
     }
@@ -245,15 +253,17 @@ public function exportCsv(Request $request)
 
     $productionCost = (clone $expenseQuery)
         ->whereHas('category', function ($q) {
-            $q->where('name', 'Production');
+            $q->where('type', 'production');
         })
         ->sum('amount');
 
     $operatingExpenses = (clone $expenseQuery)
-        ->whereDoesntHave('category', function ($q) {
-            $q->where('name', 'Production');
+        ->whereHas('category', function ($q) {
+            $q->where('type', 'monthly');
         })
         ->sum('amount');
+
+    $totalExpenses = $productionCost + $operatingExpenses;
 
     $grossProfit = $revenue - $productionCost;
     $netProfit = $grossProfit - $operatingExpenses;
@@ -264,6 +274,7 @@ public function exportCsv(Request $request)
             'Revenue',
             'Production Cost',
             'Operating Expenses',
+            'Total Expenses',
             'Gross Profit',
             'Net Profit'
         ],
@@ -271,6 +282,7 @@ public function exportCsv(Request $request)
             $revenue,
             $productionCost,
             $operatingExpenses,
+            $totalExpenses,
             $grossProfit,
             $netProfit
         ]]

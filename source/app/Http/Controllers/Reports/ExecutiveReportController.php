@@ -248,7 +248,7 @@ class ExecutiveReportController extends Controller
 
         if($salesToday > $salesYesterday){
 
-            $insights[]="✅ Sales increased compared with yesterday.";
+            $insights[]="✅ Sales increased Compared with yesterday.";
 
         }
 
@@ -268,6 +268,10 @@ class ExecutiveReportController extends Controller
 
             $insights[]="✅ Factory is operating profitably today.";
 
+        }elseif ($netProfitToday == 0) {
+
+	        $insights[]="⚠ Factory did'nt make any profit today.";
+   
         }else{
 
             $insights[]="⚠ Factory recorded a loss today.";
@@ -276,7 +280,7 @@ class ExecutiveReportController extends Controller
 
         if($expenseToday > $expenseYesterday){
 
-            $insights[]="⚠ Expenses increased compared with yesterday.";
+            $insights[]="⚠ Expenses increased Compared with yesterday.";
 
         }
 

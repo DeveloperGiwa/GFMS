@@ -150,7 +150,7 @@
 
         <div class="card-value" style="color:#16a34a;">
 
-            ₦{{ number_format($revenue) }}
+            {{ formatMoney($revenue) }}
 
         </div>
 
@@ -162,7 +162,7 @@
 
         <div class="card-value" style="color:#dc2626;">
 
-            ₦{{ number_format($productionCost) }}
+            {{ formatMoney($productionCost) }}
 
         </div>
 
@@ -174,11 +174,24 @@
 
         <div class="card-value" style="color:#ea580c;">
 
-            ₦{{ number_format($operatingExpenses) }}
+            {{ formatMoney($operatingExpenses) }}
 
         </div>
 
     </div>
+
+        <div class="card">
+
+        <h3>Total Expenses</h3>
+
+        <div class="card-value" style="color:#ea580c;">
+
+            {{ formatMoney($totalExpenses) }}
+
+        </div>
+
+    </div>
+
 
     <div class="card">
 
@@ -186,7 +199,7 @@
 
         <div class="card-value" style="color:#2563eb;">
 
-            ₦{{ number_format($grossProfit) }}
+            {{ formatMoney($grossProfit) }}
 
         </div>
 
@@ -198,7 +211,7 @@
 
         <div class="card-value" style="color:{{ $netProfit >= 0 ? '#16a34a' : '#dc2626' }};">
 
-            ₦{{ number_format($netProfit) }}
+            {{ formatMoney($netProfit) }}
 
         </div>
 
@@ -301,7 +314,7 @@
 
     <strong style="color:#16a34a;">
 
-        ₦{{ number_format($revenue) }}
+        {{ formatMoney($revenue) }}
 
     </strong>
 
@@ -309,11 +322,36 @@
 
 <div class="summary-item">
 
-    <span>Less: Production Cost</span>
+    <span>Production Cost</span>
+
+    <strong style="color:#ea580c;">
+
+        {{ formatMoney($productionCost) }}
+
+    </strong>
+
+</div>
+
+
+<div class="summary-item">
+
+    <span>Operating Expenses</span>
+
+    <strong style="color:#ea580c;">
+
+        {{ formatMoney($operatingExpenses) }}
+
+    </strong>
+
+</div>
+
+<div class="summary-item">
+
+    <span>Total Expenses</span>
 
     <strong style="color:#dc2626;">
 
-        ₦{{ number_format($productionCost) }}
+        {{ formatMoney($totalExpenses) }}
 
     </strong>
 
@@ -325,19 +363,7 @@
 
     <strong style="color:#2563eb;">
 
-        ₦{{ number_format($grossProfit) }}
-
-    </strong>
-
-</div>
-
-<div class="summary-item">
-
-    <span>Less: Operating Expenses</span>
-
-    <strong style="color:#ea580c;">
-
-        ₦{{ number_format($operatingExpenses) }}
+        {{ formatMoney($grossProfit) }}
 
     </strong>
 
@@ -349,7 +375,7 @@
 
     <strong style="color:{{ $netProfit >= 0 ? '#16a34a' : '#dc2626' }};font-size:18px;">
 
-        ₦{{ number_format($netProfit) }}
+        {{ formatMoney($netProfit) }}
 
     </strong>
 
@@ -393,7 +419,7 @@
 
             <div class="card-value">
 
-                ₦{{ number_format($costPerBag,2) }}
+                {{ formatMoney($costPerBag,2) }}
 
             </div>
 
@@ -405,7 +431,7 @@
 
             <div class="card-value">
 
-                ₦{{ number_format($revenuePerBag,2) }}
+                {{ formatMoney($revenuePerBag,2) }}
 
             </div>
 

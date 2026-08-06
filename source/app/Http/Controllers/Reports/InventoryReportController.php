@@ -122,7 +122,7 @@ class InventoryReportController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $products = Product::where('active', 1)
+        $products = Product::where('is_active', 1)
             ->orderBy('name')
             ->get();
 
@@ -186,7 +186,7 @@ class InventoryReportController extends Controller
 
     public function exportCsv()
 {
-    $products = Product::where('active',1)->orderBy('name')->get();
+    $products = Product::where('is_active',1)->orderBy('name')->get();
 
     $rows = [];
 

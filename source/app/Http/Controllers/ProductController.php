@@ -15,9 +15,9 @@ class ProductController extends Controller
 
         $units = Product::distinct('unit')->count('unit');
 
-        $active = Product::where('active', true)->count();
+        $active = Product::where('is_active', true)->count();
 
-        $inactive = Product::where('active', false)->count();
+        $inactive = Product::where('is_active', false)->count();
 
         return view('products.index', compact(
             'products',
@@ -48,7 +48,7 @@ class ProductController extends Controller
 
             'selling_price' => $request->selling_price,
 
-            'active' => true,
+            'is_active' => true,
 
         ]);
 
@@ -68,40 +68,35 @@ class ProductController extends Controller
         return view('products.edit', compact('product'));
     }
 
-    public function update(Request $request, Product $product)
-    {
-        $request->validate([
+  public function update(Request $request, Product $product)
+{
+    $request->validate([
+        'name' => 'required|string|max:255|unique:products,name,' . $product->id,
+        'unit' => 'required|string|max:50',
+        'selling_price' => 'required|numeric|min:0',
+    ]);
 
-            'name' => 'required|string|max:255|unique:products,name,' . $product->id,
+    $product->update([
+        'name' => $request->name,
+        'unit' => $request->unit,
+        'selling_price' => $request->selling_price,
+    ]);
 
-            'unit' => 'required|string|max:50',
+    return redirect()
+        ->route('products.index')
+        ->with('success', 'Product updated successfully.');
+}
 
-            'selling_price' => 'required|numeric|min:0',
+public function toggle(Product $product)
+{
+    $product->is_active = ! $product->is_active;
 
-        ]);
+    $product->save();
 
-        $product->update([
+    return back()->with(
+        'success',
+        'Product status updated successfully.'
+    );
+}
 
-            'name' => $request->name,
-
-            'unit' => $request->unit,
-
-            'selling_price' => $request->selling_price,
-
-        ]);
-
-        return back()->with('success', 'Product updated successfully.');
-    }
-
-    public function toggle(Product $product)
-    {
-        $product->active = !$product->active;
-
-        $product->save();
-
-        return back()->with(
-            'success',
-            'Product status updated successfully.'
-        );
-    }
 }

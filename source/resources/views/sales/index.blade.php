@@ -265,7 +265,7 @@
 
         <div class="value">
 
-            ₦{{ number_format($revenueToday,2) }}
+            {{ formatMoney($revenueToday,2) }}
 
         </div>
 
@@ -307,7 +307,7 @@
 
         <div class="value">
 
-            ₦{{ number_format($revenueMonth,2) }}
+            {{ formatMoney($revenueMonth,2) }}
 
         </div>
 
@@ -321,7 +321,7 @@
 
         <div class="value">
 
-            ₦{{ number_format($averagePrice,2) }}
+            {{ formatMoney($averagePrice,2) }}
 
         </div>
 
@@ -822,13 +822,13 @@ tr:nth-child(even){
 
 <td>
 
-₦{{ number_format($sale->price_per_bag,2) }}
+{{ formatMoney($sale->price_per_bag,2) }}
 
 </td>
 
 <td class="amount">
 
-₦{{ number_format($sale->total_amount,2) }}
+{{ formatMoney($sale->total_amount,2) }}
 
 </td>
 
@@ -928,7 +928,7 @@ No sales recorded yet.
 
 <strong style="color:#16a34a;">
 
-₦{{ number_format($summary['revenue'],2) }}
+{{ formatMoney($summary['revenue'],2) }}
 
 </strong>
 
@@ -1004,7 +1004,7 @@ No product sales found.
 
 <strong style="color:#16a34a;">
 
-₦{{ number_format($summary['revenue'],2) }}
+{{ formatMoney($summary['revenue'],2) }}
 
 </strong>
 

@@ -94,434 +94,149 @@
 
 </div>
 
-<div class="cards">
+<!-- ============================= -->
+<!-- TODAY KPI SECTION -->
+<!-- ============================= -->
 
-    
+<div class="dashboard-header mt-5">
 
-    <!-- Production -->
+    <h2>📅 Today's Performance</h2>
 
-    <div class="card">
+    <p>
+        {{ now()->format('l, d F Y') }}
+    </p>
 
-        <h3>🏭 Production Today</h3>
+</div>
+<div class="row g-4 mt-2">
 
-        <div class="card-value">
-            {{ number_format($productionToday) }}
-        </div>
-
-        <div style="height:4px;background:#38bdf8;border-radius:10px;"></div>
-
-        <div class="trend" style="color:#22c55e;">
-            ▲ Production completed today
-        </div>
-
+    <!-- Production Today -->
+    <div class="col-lg-4">
+        @include('dashboard.cards.production_today')
     </div>
 
-    <!-- Today's Sales -->
-
-    <div class="card">
-
-        <h3>🛒 Today's Sales</h3>
-
-        <div class="card-value">
-
-            {{ number_format($salesToday) }}
-
-        </div>
-
-        <div style="font-size:14px;color:#64748b;">
-
-            Revenue:
-            <strong>
-                ₦{{ number_format($revenueToday) }}
-            </strong>
-
-        </div>
-
-        <div style="height:4px;background:#22c55e;border-radius:10px;margin-top:15px;"></div>
-
-        <div class="trend" style="color:#22c55e;">
-
-            ▲ Bags sold today
-
-        </div>
-
+    <!-- Sales Today -->
+    <div class="col-lg-4">
+        @include('dashboard.cards.sales_today')
     </div>
 
     <!-- Production Cost -->
-
-    <div class="card">
-
-        <h3>🏭 Today's Production Cost</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($productionCostToday) }}
-
-        </div>
-
-        <div style="height:4px;background:#ef4444;border-radius:10px;"></div>
-
-        <div class="trend" style="color:#ef4444;">
-
-            ▼ Direct production expenses
-
-        </div>
-
+    <div class="col-lg-4">
+        @include('dashboard.cards.production_cost_today')
     </div>
 
-    <!-- Stock -->
-
-    <div class="card">
-
-        <h3>📦 Current Stock</h3>
-
-        <div class="card-value">
-
-            {{ number_format($stock) }}
-
-        </div>
-
-        <div style="font-size:13px;color:#64748b;">
-            Total inventory
-        </div>
-
-        <hr style="margin:15px 0;border:none;border-top:1px solid #eee;">
-
-        @foreach($products as $product)
-
-@php
-$qty = $productStocks[$product->id];
-@endphp
-
-<div style="margin-bottom:18px;">
-
-    <div class="stock-item">
-
-        <span><strong>{{ $product->name }}</strong></span>
-
-        <strong>
-
-            {{ number_format($qty) }}
-            {{ $product->unit }}
-
-        </strong>
-
+    <!-- Current Stock -->
+    <div class="col-lg-4">
+        @include('dashboard.cards.stock_today')
     </div>
 
-    <div style="
-        background:#e5e7eb;
-        height:8px;
-        border-radius:20px;
-        overflow:hidden;
-        margin-top:6px;
-    ">
-
-        <div style="
-            width:{{ min(($qty/2000)*100,100) }}%;
-            height:100%;
-            background:
-            {{ $qty<100 ? '#ef4444' : ($qty<500 ? '#f59e0b' : '#22c55e') }};
-        "></div>
-
-    </div>
-
-    <small style="
-        color:
-        {{ $qty<100 ? '#ef4444' : ($qty<500 ? '#f59e0b' : '#16a34a') }};
-        font-weight:600;
-    ">
-
-        @if($qty<100)
-
-            🔴 Critical Stock
-
-        @elseif($qty<500)
-
-            🟡 Low Stock
-
-        @else
-
-            🟢 Healthy Stock
-
-        @endif
-
-    </small>
-
-</div>
-
-@endforeach
-
-        <div class="trend" style="color:#2563eb;">
-            ✔ Automatically updated
-        </div>
-
+    <!-- Revenue -->
+    <div class="col-lg-4">
+        @include('dashboard.cards.revenue_today')
     </div>
 
     <!-- Gross Profit -->
-
-    <div class="card">
-
-        <h3>📈 Today's Gross Profit</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($grossProfitToday) }}
-
-        </div>
-
-        <div style="height:4px;background:#8b5cf6;border-radius:10px;"></div>
-
-        @if($grossProfitToday >= 0)
-
-            <div class="trend" style="color:green;">
-
-                ▲ Positive production performance
-
-            </div>
-
-        @else
-
-            <div class="trend" style="color:red;">
-
-                ▼ Production operating at a loss
-
-            </div>
-
-        @endif
-
+    <div class="col-lg-4">
+        @include('dashboard.cards.gross_profit_today')
     </div>
 
 </div>
 
-<hr style="margin:35px 0;border:none;border-top:1px solid #e5e7eb;">
+<!-- ============================= -->
+<!-- THIS MONTH KPI SECTION -->
+<!-- ============================= -->
 
-<h2 style="margin-bottom:20px;">
-📈 Annual Performance
-</h2>
+<div class="dashboard-header mt-5">
 
-<div class="cards">
+    <h2>📅 This Month Performance</h2>
 
-    <div class="card">
-
-        <h3>💰 Annual Revenue</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($revenueYear) }}
-
-        </div>
-
-    </div>
-
-    <div class="card">
-
-        <h3>🏭 Annual Production Cost</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($productionCostYear) }}
-
-        </div>
-
-    </div>
-
-    <div class="card">
-
-        <h3>📈 Annual Gross Profit</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($grossProfitYear) }}
-
-        </div>
-
-    </div>
-
-    <div class="card">
-
-        <h3>💵 Annual Net Profit</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($netProfitYear) }}
-
-        </div>
-
-    </div>
+    <p>
+        {{ now()->format('F Y') }}
+    </p>
 
 </div>
 
-<hr style="margin:35px 0;border:none;border-top:1px solid #e5e7eb;">
+<div class="row g-4 mt-2">
 
-<h2 style="margin-bottom:20px;">
-    📊 Financial Intelligence
-</h2>
-
-<div class="cards">
-
-    <!-- Monthly Sales -->
-
-    <div class="card">
-
-        <h3>🛒 Monthly Sales</h3>
-
-        <div class="card-value">
-
-            {{ number_format($salesMonth) }}
-
-        </div>
-
-        <div style="font-size:14px;color:#64748b;">
-
-            Revenue:
-            <strong>
-                ₦{{ number_format($revenueMonth) }}
-            </strong>
-
-        </div>
-
-        <div style="height:4px;background:#22c55e;border-radius:10px;margin-top:15px;"></div>
-
-        <div class="trend" style="color:#22c55e;">
-
-            ▲ Bags sold this month
-
-        </div>
-
+    <!-- Production This Month -->
+    <div class="col-lg-4">
+        @include('dashboard.month.production_month')
     </div>
 
-    <!-- Monthly Production cost -->
-
-    <div class="card">
-
-        <h3>🏭 Monthly Production Cost</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($productionCostMonth) }}
-
-        </div>
-
-        <div style="height:4px;background:#ef4444;border-radius:10px;"></div>
-
+    <!-- Sales This Month -->
+    <div class="col-lg-4">
+        @include('dashboard.month.sales_month')
     </div>
 
-    <div class="card">
-
-    <h3>🏢 Monthly Expenses</h3>
-
-    <div class="card-value">
-
-        ₦{{ number_format($monthlyExpenseMonth) }}
-
+    <!-- Production Cost This Month -->
+    <div class="col-lg-4">
+        @include('dashboard.month.production_cost_month')
     </div>
 
-    <div style="height:4px;background:#f59e0b;border-radius:10px;"></div>
+    <!-- Revenue -->
+    <div class="col-lg-4">
+        @include('dashboard.month.revenue_month')
+    </div>
+
+    <!-- Gross Profit -->
+    <div class="col-lg-4">
+       @include('dashboard.month.gross_profit_month')
+    </div>
+
+     <!-- Net Profit -->
+    <div class="col-lg-4">
+        @include('dashboard.month.net_profit_month')
+    </div>
+
 
 </div>
 
-    <!-- Monthly Gross Profit -->
 
-    <div class="card">
+<!-- ============================= -->
+<!-- THIS YEAR KPI SECTION -->
+<!-- ============================= -->
 
-        <h3>📈 Monthly Gross Profit</h3>
+<div class="dashboard-header mt-5">
 
-        <div class="card-value">
+    <h2>📊 Annual Performance</h2>
 
-            ₦{{ number_format($grossProfitMonth) }}
-
-        </div>
-
-        <div style="height:4px;background:#8b5cf6;border-radius:10px;"></div>
-
-    </div>
-
-    <!-- Monthly Net Profit -->
-
-    <div class="card">
-
-        <h3>💰 Monthly Net Profit</h3>
-
-        <div class="card-value">
-
-            ₦{{ number_format($netProfitMonth) }}
-
-        </div>
-
-        <div style="height:4px;background:#10b981;border-radius:10px;"></div>
-
-    </div>
-
-    <!-- Cost Per Bag -->
-
-    <div class="card">
-
-        <h3>🏭 Cost Per Bag</h3>
-
-        <div class="card-value">
-            ₦{{ number_format($costPerBag,2) }}
-        </div>
-
-        <div style="height:4px;background:#f97316;border-radius:10px;"></div>
-
-    </div>
-
-    <!-- Revenue Per Bag -->
-
-    <div class="card">
-
-        <h3>💵 Revenue Per Bag</h3>
-
-        <div class="card-value">
-            ₦{{ number_format($revenuePerBag,2) }}
-        </div>
-
-        <div style="height:4px;background:#06b6d4;border-radius:10px;"></div>
-
-    </div>
-
-    <div class="card">
-
-    <h3>💰 Net Profit Per Bag</h3>
-
-    <div class="card-value">
-
-        ₦{{ number_format($netProfitPerBag,2) }}
-
-    </div>
-
-    <div style="height:4px;background:#8b5cf6;border-radius:10px;"></div>
+    <p>
+        Financial Year {{ now()->format('Y') }}
+    </p>
 
 </div>
 
-    <!-- Profit Margin -->
+<div class="row g-4 mt-2">
 
-    <div class="card">
-
-        <h3>📊 Gross Profit Margin</h3>
-
-        <div class="card-value">
-
-            {{ number_format($grossProfitMargin,1) }}%
-
-        </div>
-
-        <div style="height:4px;background:#06b6d4;border-radius:10px;"></div>
-
+    <!-- Production This Month -->
+    <div class="col-lg-4">
+        @include('dashboard.year.production_year')
     </div>
 
-    <div class="card">
-
-    <h3>📉 Net Profit Margin</h3>
-
-    <div class="card-value">
-
-        {{ number_format($netProfitMargin,1) }}%
-
+    <!-- Sales This Month -->
+    <div class="col-lg-4">
+        @include('dashboard.year.sales_year')
     </div>
 
-    <div style="height:4px;background:#10b981;border-radius:10px;"></div>
+    <!-- Production Cost This Month -->
+    <div class="col-lg-4">
+        @include('dashboard.year.production_cost_year')
+    </div>
 
-</div>
+    <!-- Revenue -->
+    <div class="col-lg-4">
+        @include('dashboard.year.revenue_year')
+    </div>
+
+    <!-- Gross Profit -->
+    <div class="col-lg-4">
+       @include('dashboard.year.gross_profit_year')
+    </div>
+
+     <!-- Net Profit -->
+    <div class="col-lg-4">
+        @include('dashboard.year.net_profit_year')
+    </div>
+
+
 </div>
 @endsection

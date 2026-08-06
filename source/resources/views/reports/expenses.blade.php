@@ -172,7 +172,7 @@ Today's Expense
 </h3>
 
 <div class="card-value">
-₦{{ number_format($todayExpense) }}
+{{ formatMoney($todayExpense) }}
 </div>
 
 </div>
@@ -184,7 +184,7 @@ Monthly Expense
 </h3>
 
 <div class="card-value">
-₦{{ number_format($monthExpense) }}
+{{ formatMoney($monthExpense) }}
 </div>
 
 </div>
@@ -196,7 +196,7 @@ Production Expenses
 </h3>
 
 <div class="card-value">
-₦{{ number_format($productionExpense) }}
+{{ formatMoney($productionExpense) }}
 </div>
 
 </div>
@@ -208,7 +208,7 @@ Monthly Running Expenses
 </h3>
 
 <div class="card-value">
-₦{{ number_format($monthlyExpense) }}
+{{ formatMoney($monthlyExpense) }}
 </div>
 
 </div>
@@ -368,7 +368,7 @@ Generate Report
 
 <td style="text-align:right;padding-right:18px;font-weight:bold;color:#dc2626;">
 
-₦{{ number_format($expense->amount) }}
+{{ formatMoney($expense->amount) }}
 
 </td>
 
@@ -446,7 +446,7 @@ No expenses found.
 
 <td style="text-align:right;padding-right:18px;font-weight:bold;color:#dc2626;">
 
-₦{{ number_format($row['amount']) }}
+{{ formatMoney($row['amount']) }}
 
 </td>
 

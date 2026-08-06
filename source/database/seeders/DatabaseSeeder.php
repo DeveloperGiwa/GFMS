@@ -11,18 +11,13 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    public function run(): void
+public function run(): void
 {
-    User::firstOrCreate(
-        ['email' => 'test@example.com'],
-        [
-            'name' => 'Test User',
-            'password' => bcrypt('password'),
-        ]
-    );
-
-    $this->call([
-        SmokeTestSeeder::class,
+    User::factory()->create([
+        'name' => 'Abubakar Nura',
+        'email' => 'admin@gfms.local',
     ]);
+
+    // SmokeTestSeeder removed
 }
 }

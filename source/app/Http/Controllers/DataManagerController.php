@@ -30,7 +30,7 @@ class DataManagerController extends Controller
 
     public function editProduction(Production $production)
 {
-    $products = Product::where('active', 1)
+    $products = Product::where('is_active', 1)
         ->orderBy('name')
         ->get();
 
@@ -182,7 +182,7 @@ public function sales()
 
 public function editSale(Sale $sale)
 {
-    $products = Product::where('active',1)
+    $products = Product::where('is_active',1)
         ->orderBy('name')
         ->get();
 

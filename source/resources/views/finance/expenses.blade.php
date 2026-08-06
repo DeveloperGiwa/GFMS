@@ -162,28 +162,28 @@ tr:nth-child(even){
     <div class="summary-card">
         <h4>💰 Total Expenses</h4>
         <div class="value">
-            ₦{{ number_format($total,2) }}
+            {{ formatMoney($total,2) }}
         </div>
     </div>
 
     <div class="summary-card">
         <h4>📅 Today</h4>
         <div class="value">
-            ₦{{ number_format($today,2) }}
+            {{ formatMoney($today,2) }}
         </div>
     </div>
 
     <div class="summary-card">
         <h4>🗓 This Month</h4>
         <div class="value">
-            ₦{{ number_format($month,2) }}
+            {{ formatMoney($month,2) }}
         </div>
     </div>
 
     <div class="summary-card">
         <h4>📈 This Year</h4>
         <div class="value">
-            ₦{{ number_format($year,2) }}
+            {{ formatMoney($year,2) }}
         </div>
     </div>
 
@@ -496,7 +496,7 @@ Expense History
 
 <strong>
 
-₦{{ number_format($exp->amount,2) }}
+{{ formatMoney($exp->amount,2) }}
 
 </strong>
 
@@ -560,7 +560,7 @@ No expenses recorded.
 
 <strong>
 
-₦{{ number_format($category->total,2) }}
+{{ formatMoney($category->total,2) }}
 
 </strong>
 

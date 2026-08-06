@@ -16,7 +16,7 @@ class InventoryHistoryController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $products = Product::where('active',1)
+        $products = Product::where('is_active',1)
             ->orderBy('name')
             ->get();
 

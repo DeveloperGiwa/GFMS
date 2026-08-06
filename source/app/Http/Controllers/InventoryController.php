@@ -17,7 +17,7 @@ class InventoryController extends Controller
         $totalStock = $items->sum('current_stock');
 
         $activeProducts = $items->filter(function ($item) {
-            return $item->product && $item->product->active;
+            return $item->product && $item->product->is_active;
         })->count();
 
         $lowStock = $items->filter(function ($item) {

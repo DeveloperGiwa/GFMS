@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Production;
 use App\Models\Product;
-use App\Models\Inventory;
 use App\Models\StockMovement;
 use App\Services\StockService;
 
@@ -64,11 +63,19 @@ class ProductionController extends Controller
             case 'custom':
 
                 if ($request->filled('from')) {
-                    $query->whereDate('production_date', '>=', $request->from);
+                    $query->whereDate(
+                        'production_date',
+                        '>=',
+                        $request->from
+                    );
                 }
 
                 if ($request->filled('to')) {
-                    $query->whereDate('production_date', '<=', $request->to);
+                    $query->whereDate(
+                        'production_date',
+                        '<=',
+                        $request->to
+                    );
                 }
 
                 break;
@@ -84,17 +91,40 @@ class ProductionController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $todayProduction = Production::whereDate('production_date', today())
-            ->sum('quantity');
+        $todayProduction = Production::whereDate(
+            'production_date',
+            today()
+        )->sum('quantity');
 
-        $monthProduction = Production::whereMonth('production_date', now()->month)
-            ->whereYear('production_date', now()->year)
-            ->sum('quantity');
+        $monthProduction = Production::whereMonth(
+            'production_date',
+            now()->month
+        )
+        ->whereYear(
+            'production_date',
+            now()->year
+        )
+        ->sum('quantity');
 
-        $productsProduced = Production::whereMonth('production_date', now()->month)
-            ->whereYear('production_date', now()->year)
-            ->distinct('product_id')
-            ->count('product_id');
+        $productsProduced = Production::whereMonth(
+            'production_date',
+            now()->month
+        )
+        ->whereYear(
+            'production_date',
+            now()->year
+        )
+        ->distinct('product_id')
+        ->count('product_id');
+
+        /*
+        |--------------------------------------------------------------------------
+        | STOCK
+        |--------------------------------------------------------------------------
+        |
+        | StockMovement is the single source of truth.
+        |
+        */
 
         $stock = StockService::totalStock();
 
@@ -104,7 +134,9 @@ class ProductionController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $summary = Production::selectRaw('product_id, SUM(quantity) as total')
+        $summaryQuery = clone $query;
+        $summary = $summaryQuery
+            ->selectRaw('product_id, SUM(quantity) as total')
             ->groupBy('product_id')
             ->with('product')
             ->get();
@@ -119,24 +151,19 @@ class ProductionController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('production.index', compact(
-
-            'productions',
-
-            'products',
-
-            'summary',
-
-            'todayProduction',
-
-            'monthProduction',
-
-            'productsProduced',
-
-            'stock',
-
-            'filter'
-        ));
+        return view(
+            'production.index',
+            compact(
+                'productions',
+                'products',
+                'summary',
+                'todayProduction',
+                'monthProduction',
+                'productsProduced',
+                'stock',
+                'filter'
+            )
+        );
     }
 
     /*
@@ -159,6 +186,12 @@ class ProductionController extends Controller
 
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Create Production
+        |--------------------------------------------------------------------------
+        */
+
         $production = Production::create([
 
             'production_date' => $request->production_date,
@@ -173,14 +206,20 @@ class ProductionController extends Controller
 
         ]);
 
-        Inventory::where('product_id', $request->product_id)
-    ->increment('current_stock', $request->quantity);
+        /*
+        |--------------------------------------------------------------------------
+        | Create Stock Movement
+        |--------------------------------------------------------------------------
+        |
+        | Production adds stock.
+        |
+        */
 
         StockMovement::create([
 
             'type' => 'production',
 
-            'reference' => 'PROD-'.$production->id,
+            'reference' => 'PROD-' . $production->id,
 
             'production_id' => $production->id,
 
@@ -192,6 +231,9 @@ class ProductionController extends Controller
 
         ]);
 
-        return back()->with('success', 'Production recorded successfully.');
+        return back()->with(
+            'success',
+            'Production recorded successfully.'
+        );
     }
 }

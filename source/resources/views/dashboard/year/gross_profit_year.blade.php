@@ -55,42 +55,49 @@ style="width:{{ min(($item['year']['gross_profit'] / max($item['year']['targets'
 
 <div class="gfms-footer">
 
-<div>
+    <div>
 
-<span style="color:{{ $trend['color'] }}">
+        @if(isset($trend))
 
-{{ $trend['arrow'] }}
+            <span style="color:{{ $trend['color'] }}">
+                {{ $trend['arrow'] }}
+                {{ $trend['percent'] }}%
+            </span>
 
-{{ $trend['percent'] }}%
+            <div class="gfms-sub">
+                vs Last Year
+            </div>
 
-</span>
+        @else
 
-<div class="gfms-sub">
+            <span class="gfms-sub">
+                No comparison yet
+            </span>
 
-vs Last Year
+        @endif
 
-</div>
+    </div>
 
-</div>
+    @if(isset($trend))
 
-@php
+        @php
 
-$badgeClass =
-str_contains($trend['rating'],'Excellent')
-? 'good'
-: (
-str_contains($trend['rating'],'Attention')
-? 'bad'
-: 'normal'
-);
+            $badgeClass =
+                str_contains($trend['rating'], 'Excellent')
+                    ? 'good'
+                    : (
+                        str_contains($trend['rating'], 'Attention')
+                            ? 'bad'
+                            : 'normal'
+                    );
 
-@endphp
+        @endphp
 
-<span class="gfms-badge {{ $badgeClass }}">
+        <span class="gfms-badge {{ $badgeClass }}">
+            {{ $trend['rating'] }}
+        </span>
 
-{{ $trend['rating'] }}
-
-</span>
+    @endif
 
 </div>
 

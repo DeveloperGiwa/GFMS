@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\Expense;
+use App\Services\StockService;
 use Carbon\Carbon;
 
 class DashboardService
@@ -138,7 +139,7 @@ class DashboardService
 
             'product' => $product,
 
-            'stock' => optional($product->inventory)->current_stock ?? 0,
+            'stock' => StockService::stock($product),
 
             'today' => [
 

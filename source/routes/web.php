@@ -20,7 +20,44 @@ use App\Http\Controllers\Reports\ProfitReportController;
 use App\Http\Controllers\Reports\InventoryReportController;
 use App\Http\Controllers\Reports\ExecutiveReportController;
 use App\Http\Controllers\Reports\ReportExportController;
+use App\Http\Controllers\ExpenseAllocationController;
 
+
+/*
+|--------------------------------------------------------------------------
+| EXPENSE ALLOCATIONS
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/expense-allocations',
+    [ExpenseAllocationController::class, 'index']
+)->name('expense-allocations.index');
+
+Route::get(
+    '/expense-allocations/create',
+    [ExpenseAllocationController::class, 'create']
+)->name('expense-allocations.create');
+
+Route::post(
+    '/expense-allocations/preview',
+    [ExpenseAllocationController::class, 'preview']
+)->name('expense-allocations.preview');
+
+Route::post(
+    '/expense-allocations',
+    [ExpenseAllocationController::class, 'store']
+)->name('expense-allocations.store');
+
+Route::get(
+    '/expense-allocations/{expenseAllocation}',
+    [ExpenseAllocationController::class, 'show']
+)->name('expense-allocations.show');
+
+Route::delete(
+    '/expense-allocations/{expenseAllocation}',
+    [ExpenseAllocationController::class, 'destroy']
+)->name('expense-allocations.destroy');
 
 
 

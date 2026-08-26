@@ -57,43 +57,49 @@ style="width:{{ min(($item['today']['production'] / max($item['today']['targets'
 
 <div class="gfms-footer">
 
-<div>
+    <div>
 
-<span style="color:{{ $trend['color'] }}">
+        @if(isset($trend))
 
-{{ $trend['arrow'] }}
+            <span style="color:{{ $trend['color'] }}">
+                {{ $trend['arrow'] }}
+                {{ $trend['percent'] }}%
+            </span>
 
-{{ $trend['percent'] }}%
+            <div class="gfms-sub">
+                vs Yesterday
+            </div>
 
-</span>
+        @else
 
-<div class="gfms-sub">
+            <span class="gfms-sub">
+                No comparison yet
+            </span>
 
-vs Yesterday
+        @endif
+
+    </div>
+
+    @if(isset($trend))
+
+        @php
+
+            $badgeClass =
+                str_contains($trend['rating'], 'Excellent')
+                    ? 'good'
+                    : (
+                        str_contains($trend['rating'], 'Attention')
+                            ? 'bad'
+                            : 'normal'
+                    );
+
+        @endphp
+
+        <span class="gfms-badge {{ $badgeClass }}">
+            {{ $trend['rating'] }}
+        </span>
+
+    @endif
 
 </div>
-
-</div>
-
-@php
-
-$badgeClass =
-str_contains($trend['rating'],'Excellent')
-? 'good'
-: (
-str_contains($trend['rating'],'Attention')
-? 'bad'
-: 'normal'
-);
-
-@endphp
-
-<span class="gfms-badge {{ $badgeClass }}">
-
-{{ $trend['rating'] }}
-
-</span>
-
-</div>
-
 </x-kpi-card>

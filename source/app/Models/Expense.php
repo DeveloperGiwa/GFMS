@@ -14,11 +14,19 @@ class Expense extends Model
     protected $fillable = [
         'expense_date',
         'expense_category_id',
+        'allocation_id',
         'product_id',
         'description',
         'amount',
         'payment_method',
         'production_equivalent',
+
+    ];
+
+    protected $casts = [
+        'expense_date' => 'date',
+        'amount' => 'decimal:2',
+        'production_equivalent' => 'decimal:2',
     ];
 
     public function category()
@@ -26,6 +34,14 @@ class Expense extends Model
     return $this->belongsTo(
         ExpenseCategory::class,
         'expense_category_id'
+    );
+}
+
+public function allocation()
+{
+    return $this->belongsTo(
+        ExpenseAllocation::class,
+        'allocation_id'
     );
 }
 

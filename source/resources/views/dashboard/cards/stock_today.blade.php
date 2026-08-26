@@ -80,28 +80,41 @@ if($stock <= 0){
 
 <div class="gfms-footer">
 
-<div>
+    <div>
 
-<span style="color:{{ $color }}">
+        @if(isset($color))
 
-Inventory Status
+            <span style="color:{{ $color }}">
+                Inventory Status
+            </span>
 
-</span>
+        @else
 
-<div class="gfms-sub">
+            <span style="color:#64748b">
+                Inventory Status
+            </span>
 
-Live Factory Stock
+        @endif
+
+        <div class="gfms-sub">
+            Live Factory Stock
+        </div>
+
+    </div>
+
+    @if(isset($badge) && isset($status))
+
+        <span class="gfms-badge {{ $badge }}">
+            {{ $status }}
+        </span>
+
+    @else
+
+        <span class="gfms-badge normal">
+            No Stock Data
+        </span>
+
+    @endif
 
 </div>
-
-</div>
-
-<span class="gfms-badge {{ $badge }}">
-
-{{ $status }}
-
-</span>
-
-</div>
-
 </x-kpi-card>

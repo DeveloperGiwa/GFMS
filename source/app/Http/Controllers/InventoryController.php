@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inventory;
+use App\Services\StockService;
 
 class InventoryController extends Controller
 {
@@ -12,9 +13,15 @@ class InventoryController extends Controller
             ->orderBy('product_id')
             ->get();
 
+        foreach ($items as $item) {
+            if ($item->product) {
+                $item->current_stock = StockService::stock($item->product);
+            }
+        }
+
         $totalProducts = $items->count();
 
-        $totalStock = $items->sum('current_stock');
+        $totalStock = StockService::totalStock();
 
         $activeProducts = $items->filter(function ($item) {
             return $item->product && $item->product->is_active;

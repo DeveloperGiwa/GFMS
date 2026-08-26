@@ -8,25 +8,39 @@ use App\Models\StockMovement;
 class StockService
 {
     /**
-     * Stock for one product
+     * Get current stock for one product.
+     *
+     * Stock is calculated exclusively from stock movements:
+     *
+     * Production = IN
+     * Sales      = OUT
      */
     public static function stock(Product $product): int
     {
-        return StockMovement::where('product_id', $product->id)->sum('in_qty')
-             - StockMovement::where('product_id', $product->id)->sum('out_qty');
+        return (int) (
+            StockMovement::where('product_id', $product->id)
+                ->sum('in_qty')
+            -
+            StockMovement::where('product_id', $product->id)
+                ->sum('out_qty')
+        );
     }
 
     /**
-     * Total stock
+     * Get total factory stock.
      */
     public static function totalStock(): int
     {
-        return StockMovement::sum('in_qty')
-             - StockMovement::sum('out_qty');
+        return (int) (
+            StockMovement::sum('in_qty')
+            -
+            StockMovement::sum('out_qty')
+        );
     }
 
     /**
-     * Low stock products
+     * Get all products whose calculated stock
+     * is at or below the low-stock limit.
      */
     public static function lowStock(int $limit = 100)
     {
@@ -36,8 +50,7 @@ class StockService
     }
 
     /**
-     * Inventory Value
-     * (requires selling_price on products)
+     * Calculate inventory value using selling price.
      */
     public static function inventoryValue(): float
     {
@@ -54,20 +67,20 @@ class StockService
     }
 
     /**
-     * Stock health
+     * Determine overall stock health.
      */
     public static function stockHealth(): string
     {
         $low = self::lowStock()->count();
 
-        if ($low == 0) {
-            return "Excellent";
+        if ($low === 0) {
+            return 'Excellent';
         }
 
         if ($low <= 2) {
-            return "Good";
+            return 'Good';
         }
 
-        return "Critical";
+        return 'Critical';
     }
 }

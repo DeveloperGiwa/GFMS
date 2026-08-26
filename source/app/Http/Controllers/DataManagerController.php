@@ -10,6 +10,7 @@ use App\Models\StockMovement;
 use App\Models\Sale;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
+use App\Services\StockService;
 
 
 class DataManagerController extends Controller
@@ -51,49 +52,6 @@ public function updateProduction(Request $request, Production $production)
 
     /*
     |--------------------------------------------------------------------------
-    | Adjust Inventory
-    |--------------------------------------------------------------------------
-    */
-
-    $inventory = Inventory::where(
-        'product_id',
-        $production->product_id
-    )->first();
-
-    if ($inventory) {
-
-        $difference = $request->quantity - $production->quantity;
-
-        $inventory->current_stock += $difference;
-
-        $inventory->save();
-    }
-
-    /*
-|--------------------------------------------------------------------------
-| Update Stock Movement
-|--------------------------------------------------------------------------
-*/
-
-$movement = StockMovement::where(
-    'production_id',
-    $production->id
-)->first();
-
-if ($movement) {
-
-    $movement->product_id = $request->product_id;
-
-    $movement->in_qty = $request->quantity;
-
-    $movement->reference = 'PROD-' . $production->id;
-
-    $movement->save();
-
-}
-
-    /*
-    |--------------------------------------------------------------------------
     | Update Production
     |--------------------------------------------------------------------------
     */
@@ -112,39 +70,54 @@ if ($movement) {
 
     ]);
 
+    /*
+    |--------------------------------------------------------------------------
+    | Update Stock Movement
+    |--------------------------------------------------------------------------
+    |
+    | The production movement must always represent the
+    | current production record.
+    |
+    */
+
+    StockMovement::updateOrCreate(
+
+        [
+            'production_id' => $production->id,
+        ],
+
+        [
+            'type' => 'production',
+
+            'reference' => 'PROD-' . $production->id,
+
+            'product_id' => $production->product_id,
+
+            'in_qty' => $production->quantity,
+
+            'out_qty' => 0,
+        ]
+
+    );
+
     return redirect()
         ->route('data-manager.production')
-        ->with('success', 'Production updated successfully.');
+        ->with(
+            'success',
+            'Production updated successfully.'
+        );
 }
 
 public function destroyProduction(Production $production)
 {
     /*
     |--------------------------------------------------------------------------
-    | Reverse Inventory
-    |--------------------------------------------------------------------------
-    */
-
-    $inventory = Inventory::where(
-        'product_id',
-        $production->product_id
-    )->first();
-
-    if ($inventory) {
-
-        $inventory->current_stock -= $production->quantity;
-
-        if ($inventory->current_stock < 0) {
-            $inventory->current_stock = 0;
-        }
-
-        $inventory->save();
-    }
-
-    /*
-    |--------------------------------------------------------------------------
     | Delete Stock Movement
     |--------------------------------------------------------------------------
+    |
+    | Removing the movement automatically removes this
+    | production quantity from calculated stock.
+    |
     */
 
     StockMovement::where(
@@ -162,7 +135,10 @@ public function destroyProduction(Production $production)
 
     return redirect()
         ->route('data-manager.production')
-        ->with('success', 'Production record deleted successfully.');
+        ->with(
+            'success',
+            'Production record deleted successfully.'
+        );
 }
 
 public function sales()
@@ -202,37 +178,85 @@ public function updateSale(Request $request, Sale $sale)
 {
     $request->validate([
 
-        'sales_date'=>'required|date',
+        'sales_date' => 'required|date',
 
-        'product_id'=>'required|exists:products,id',
+        'product_id' => 'required|exists:products,id',
 
-        'customer_name'=>'nullable|string',
+        'customer_name' => 'nullable|string',
 
-        'bags_sold'=>'required|integer|min:1',
+        'bags_sold' => 'required|numeric|min:1',
 
-        'price_per_bag'=>'required|numeric|min:0',
+        'price_per_bag' => 'required|numeric|min:0',
 
     ]);
 
     /*
     |--------------------------------------------------------------------------
-    | Restore old stock
+    | Determine the stock impact of this sale
+    |--------------------------------------------------------------------------
+    |
+    | The old sale movement must be replaced with the new sale movement.
+    | Stock is calculated from StockMovement, so we do not modify
+    | Inventory.current_stock here.
+    |
+    */
+
+    $movement = StockMovement::where(
+        'sale_id',
+        $sale->id
+    )->first();
+
+    /*
+    |--------------------------------------------------------------------------
+    | If product is being changed, verify stock for the new product
     |--------------------------------------------------------------------------
     */
 
-    $inventory = Inventory::where(
-        'product_id',
-        $sale->product_id
-    )->first();
+    if ($sale->product_id != $request->product_id) {
 
-    if($inventory){
+        $newProduct = Product::findOrFail(
+            $request->product_id
+        );
 
-        $inventory->current_stock += $sale->bags_sold;
+        $availableStock = StockService::stock($newProduct);
 
-        $inventory->current_stock -= $request->bags_sold;
+        if ($availableStock < $request->bags_sold) {
 
-        $inventory->save();
+            return back()->with(
+                'error',
+                'Insufficient stock for the selected product. Available stock: ' .
+                number_format($availableStock, 2)
+            );
+        }
 
+    } else {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Same product
+        |--------------------------------------------------------------------------
+        |
+        | The old sale quantity will be returned conceptually because
+        | its movement will be replaced.
+        |
+        */
+
+        $product = Product::findOrFail(
+            $sale->product_id
+        );
+
+        $availableStock =
+            StockService::stock($product)
+            + $sale->bags_sold;
+
+        if ($availableStock < $request->bags_sold) {
+
+            return back()->with(
+                'error',
+                'Insufficient stock. Available stock: ' .
+                number_format($availableStock, 2)
+            );
+        }
     }
 
     /*
@@ -243,17 +267,19 @@ public function updateSale(Request $request, Sale $sale)
 
     $sale->update([
 
-        'sales_date'=>$request->sales_date,
+        'sales_date' => $request->sales_date,
 
-        'product_id'=>$request->product_id,
+        'product_id' => $request->product_id,
 
-        'customer_name'=>$request->customer_name,
+        'customer_name' => $request->customer_name,
 
-        'bags_sold'=>$request->bags_sold,
+        'bags_sold' => $request->bags_sold,
 
-        'price_per_bag'=>$request->price_per_bag,
+        'price_per_bag' => $request->price_per_bag,
 
-        'total_amount'=>$request->bags_sold * $request->price_per_bag,
+        'total_amount' =>
+            $request->bags_sold *
+            $request->price_per_bag,
 
     ]);
 
@@ -263,21 +289,54 @@ public function updateSale(Request $request, Sale $sale)
     |--------------------------------------------------------------------------
     */
 
-    StockMovement::where(
-        'sale_id',
-        $sale->id
-    )->update([
+    if ($movement) {
 
-        'product_id'=>$request->product_id,
+        $movement->update([
 
-        'out_qty'=>$request->bags_sold,
+            'type' => 'sale',
 
-    ]);
+            'reference' => 'SALE-' . $sale->id,
+
+            'product_id' => $sale->product_id,
+
+            'out_qty' => $sale->bags_sold,
+
+            'in_qty' => 0,
+
+        ]);
+
+    } else {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Safety: recreate missing movement
+        |--------------------------------------------------------------------------
+        */
+
+        StockMovement::create([
+
+            'type' => 'sale',
+
+            'reference' => 'SALE-' . $sale->id,
+
+            'sale_id' => $sale->id,
+
+            'product_id' => $sale->product_id,
+
+            'in_qty' => 0,
+
+            'out_qty' => $sale->bags_sold,
+
+        ]);
+
+    }
 
     return redirect()
         ->route('data-manager.sales')
-        ->with('success','Sale updated successfully.');
-
+        ->with(
+            'success',
+            'Sale updated successfully.'
+        );
 }
 
 /*
@@ -290,27 +349,12 @@ public function destroySale(Sale $sale)
 {
     /*
     |--------------------------------------------------------------------------
-    | Return Stock
+    | Delete Stock Movement
     |--------------------------------------------------------------------------
-    */
-
-    $inventory = Inventory::where(
-        'product_id',
-        $sale->product_id
-    )->first();
-
-    if($inventory){
-
-        $inventory->current_stock += $sale->bags_sold;
-
-        $inventory->save();
-
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Delete Movement
-    |--------------------------------------------------------------------------
+    |
+    | Deleting the movement automatically returns the sold quantity
+    | to calculated stock.
+    |
     */
 
     StockMovement::where(
@@ -328,7 +372,10 @@ public function destroySale(Sale $sale)
 
     return redirect()
         ->route('data-manager.sales')
-        ->with('success','Sale deleted successfully.');
+        ->with(
+            'success',
+            'Sale record deleted successfully.'
+        );
 }
 
 /*

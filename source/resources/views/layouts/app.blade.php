@@ -469,6 +469,11 @@
         💸 Expenses
     </a>
 
+    <a href="/expense-allocations"
+       class="{{ request()->routeIs('expense-allocations.*') ? 'active' : '' }}">
+        🧮 Expense Allocations
+    </a>
+
     <a href="#" class="coming">
         📈 Profit & Loss
     </a>

@@ -11,6 +11,7 @@ use App\Models\Expense;
 use App\Models\Inventory;
 use App\Models\Product;
 use App\Services\ReportExportService;
+use App\Services\StockService;
 
 class ExecutiveReportController extends Controller
 {
@@ -144,11 +145,23 @@ class ExecutiveReportController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $totalStock = Inventory::sum('current_stock');
+        $totalStock = StockService::totalStock();
 
-        $lowStock = Inventory::where('current_stock', '<=', 50)->count();
+        $inventoryItems = Inventory::with('product')->get();
 
-        $outOfStock = Inventory::where('current_stock', '<=', 0)->count();
+        foreach ($inventoryItems as $item) {
+            if ($item->product) {
+                $item->current_stock = StockService::stock($item->product);
+            }
+        }
+
+        $lowStock = $inventoryItems->filter(function ($item) {
+            return $item->current_stock <= 50;
+        })->count();
+
+        $outOfStock = $inventoryItems->filter(function ($item) {
+            return $item->current_stock <= 0;
+        })->count();
 
         /*
         |--------------------------------------------------------------------------
